@@ -1,33 +1,58 @@
 import Phaser from "phaser";
 import { GAME_DIMENSIONS } from "@/config/GameConfig";
+import { Paddle } from "@/entities/Paddle";
+import { Ball } from "@/entities/Ball";
 
 export class GameScene extends Phaser.Scene {
-  private background!: Phaser.GameObjects.Rectangle;
-  private paddle!: Phaser.GameObjects.Rectangle;
+  private paddle!: Paddle;
+  private ball!: Ball;
+  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
   constructor() {
-    super({key: 'GameScene'});
+    super({ key: "GameScene" });
   }
 
   public create(): void {
+    this.physics.world.setBounds(
+      0,
+      0,
+      GAME_DIMENSIONS.width,
+      GAME_DIMENSIONS.height,
+    );
+
     this.createBackground();
-    this.createPaddle();
+
+    if (this.input.keyboard) {
+      this.cursors = this.input.keyboard.createCursorKeys();
+    }
+
+    this.paddle = new Paddle(
+      this,
+      GAME_DIMENSIONS.width / 2,
+      GAME_DIMENSIONS.height - 50,
+    );
+    this.ball = new Ball(
+      this,
+      GAME_DIMENSIONS.width / 2,
+      GAME_DIMENSIONS.height - 100,
+    );
+
+    this.physics.add.collider(this.ball, this.paddle);
   }
 
   private createBackground(): void {
-    this.background = this.add.rectangle(0, 0, GAME_DIMENSIONS.width, GAME_DIMENSIONS.height, 0x1a1a24);
-    this.background.setOrigin(0,0);
+    const bg = this.add.rectangle(
+      0,
+      0,
+      GAME_DIMENSIONS.width,
+      GAME_DIMENSIONS.height,
+      0x1a1a24,
+    );
+    bg.setOrigin(0, 0);
   }
 
-  private createPaddle(): void {
-    const paddleWidth = 120;
-    const paddleHeight = 20;
-
-    const x = GAME_DIMENSIONS.width / 2;
-    const y = GAME_DIMENSIONS.height - 50;
-
-    this.paddle = this.add.rectangle(x, y, paddleWidth, paddleHeight, 0x00ff00);
+  public update(): void {
+    this.paddle.update(this.cursors);
+    this.ball.update();
   }
-
-  public update(_time: number, _delta: number): void {}
 }

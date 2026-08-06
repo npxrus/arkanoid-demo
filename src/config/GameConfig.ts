@@ -20,6 +20,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
   physics: {
     default: 'arcade',
     arcade: {
+      gravity: {y: 0, x: 0},
       debug: false
     },
   },
