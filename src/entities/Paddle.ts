@@ -13,12 +13,14 @@ export class Paddle extends Phaser.GameObjects.Rectangle {
 
     body.setImmovable(true);
     body.setAllowGravity(false);
+    body.setCollideWorldBounds(true);
   }
 
   public update(cursors: Phaser.Types.Input.Keyboard.CursorKeys): void {
     const body = this.body as Phaser.Physics.Arcade.Body;
 
     body.setVelocityX(0);
+    body.setVelocityY(0);
 
     if (cursors.left?.isDown) {
       body.setVelocityX(-this.SPEED);
